@@ -27,7 +27,7 @@ The folder is the main git repository. Each engagement inside it is a git reposi
                     └── login-request.png
 ```
 
-Do not edit files in the data folder by hand. At the next start the server undoes changes to committed files. Files you add stay out of git.
+Do not edit files in the data folder by hand. At the next start the server undoes changes to committed files. Files you add stay out of git; in an engagement's `findings/` folder, the next start removes them.
 
 Change settings on the Admin pages, or push them.
 
@@ -90,7 +90,7 @@ The `user` parameter reaches the SQL query unescaped.
 | `severity` | Must match the CVSS vector's rating, when there is a vector |
 | `cvss` | A CVSS 3.1 vector |
 | `author` | The account that wrote it; it never changes |
-| `cvss_reasons` | Why a metric differs from the standard values; Submit needs one per such metric |
+| `cvss_reasons` | A reason per metric. Any metric may have one; Submit needs one for each value off the standard |
 | `details` | The details rows: Location, Cause, Result, … |
 | `assets` | Hosts and URLs, each with an optional port and note |
 
@@ -98,13 +98,15 @@ The sections come from `sections` in `config.yaml`. The defaults are Description
 
 The file holds content only. Status, reviewers and sign-offs are not in it. A push that adds them is refused.
 
+The front matter is one `key: value` per line. A push with text before the first `##` heading is refused: no page shows it.
+
 Attachments are images and text files. A section links to them as `attachments/<name>`.
 
-On the website you edit one part at a time: a section, the details, the CVSS or the assets.
+On the website you edit one part at a time: the title, a section, the details, the CVSS or the assets. **Edit all** opens them all; **Save all** writes the changed ones in one commit.
 
 Each save is a commit, authored by you. Fix with AI commits as `AI for <you>`.
 
-A template is a Markdown file in `.yars/templates/`. A new finding can start from one.
+A template is a Markdown file in `.yars/templates/`. A new finding can start from one. Every account changes templates on the website; see [templates.md](https://github.com/abno525/yars/blob/master/docs/templates.md).
 
 ## What the database holds
 
@@ -141,7 +143,7 @@ Admin › System can rebuild the index.
 
 An engagement is one test for one client. Every finding belongs to exactly one engagement.
 
-`engagement.yaml` holds the name, client, type, source, start and end dates. The type is `pentest` or `retest`; it is fixed at creation.
+`engagement.yaml` holds the name, client, type, source, start and end dates. The type is `pentest` or `retest`; it is fixed at creation. `ai: off` keeps the engagement's findings away from the AI provider.
 
 The team is in the database. Pentesters and reviewers see only engagements they are on. Directors and admins see all.
 
@@ -153,7 +155,7 @@ Each engagement has report sections in `report/`. The defaults are Executive sum
 
 ## Retests
 
-A retest is a new engagement seeded from an old one. A director starts it and picks the findings to copy.
+A retest is a new engagement seeded from an old one. A director starts it and picks the findings to copy: complete and reported ones only.
 
 Each copy starts as a draft, linked to its original. The source engagement is never changed.
 
@@ -181,6 +183,8 @@ Each finding has a chat. A thread can sit on one section, and can be resolved.
 
 `@name` in a message notifies that person. Check results open threads too, from `yars`.
 
+The writer of a message may edit or delete it.
+
 Every workflow step appears in the chat, with its reason when it has one.
 
 ## Team board
@@ -189,8 +193,8 @@ Each engagement has a team board. It holds leads (L-001, …): things the team i
 
 A lead has its own thread and a state: open, analyzing, confirmed, info or dismissed.
 
-**Make finding** turns a confirmed or info lead into a draft finding. The lead then links to it and is read only.
+**Make finding** turns a confirmed or info lead into a draft finding. The lead and the finding then link to each other. The lead's title and host can no longer change.
 
-Only Make finding copies a lead's text into a finding.
+Make finding copies the lead's title, host, severity and first message. Nothing else copies a lead's text into a finding.
 
 The board lives in the database only. It never reaches git, exports or clones.

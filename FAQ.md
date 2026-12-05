@@ -32,7 +32,7 @@ The full list is in [git.md](https://github.com/abno525/yars/blob/master/docs/gi
 
 ### What if two people change the same finding?
 
-On the website, each section saves on its own. A save over a newer version is refused and shows both texts.
+On the website, each part saves on its own. A save over a newer version is refused and shows both texts. **Save all** writes only the editors you changed, so a colleague's change elsewhere stays.
 
 Over MCP, an agent passes the `base` it read; a stale one is refused as `conflict`.
 
@@ -64,13 +64,21 @@ No. Pattern, built-in and script rules work without one. `yars init` adds no rul
 
 Without a provider, AI rules are skipped with a warning, and Fix with AI is off.
 
-A provider is OpenAI-compatible or Anthropic. An OpenAI-compatible server on localhost may use plain HTTP.
+A provider is OpenAI-compatible or Anthropic. An OpenAI-compatible server on localhost may use plain HTTP. **Admin › AI** can cap what the calls of 30 days may cost.
+
+### Can a client forbid AI on its findings?
+
+Yes. A director turns AI off on the engagement's **Settings** tab. Nothing of its findings then goes to the provider. See [Rules and Checks](Rules-and-Checks#ai-off-for-an-engagement).
 
 ### Does it need internet access?
 
 A running server does not. Its scripts and fonts ship with it.
 
 It reaches out only to what you set up: the AI provider, Confluence, Jira, mail and webhooks, and any scripts you add.
+
+### Is there a Docker image?
+
+The repository has a `Dockerfile`. The image holds `yars` and git, without pandoc or xelatex. See [Deployment](Deployment#docker).
 
 ### Can I switch to simple mode later?
 
@@ -116,4 +124,10 @@ No. Accounts are local. Admins add them under Admin › Users, or with `yars use
 
 Its team, plus every director and admin. Others do not see it on the website, over git or over MCP.
 
+One exception: a clone of the main repository lists every engagement's ID. Where an ID would name a client, choose one that does not.
+
 Directors and admins change the team in the engagement's Settings.
+
+### What is the license?
+
+[AGPL-3.0](https://github.com/abno525/yars/blob/master/LICENSE). Use and change YARS freely. If you run a changed copy for other people, share your changes with them.

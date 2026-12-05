@@ -41,15 +41,15 @@ All three follow the same rules. A push or an agent cannot do what the website w
 |---|---|
 | [Concepts](Concepts) | The data folder, repositories, findings, the database, engagements, retests |
 | [Assumptions](Assumptions) | What YARS expects, what it leaves out, limits worth knowing |
-| [Getting Started](Getting-Started) | Build, set up a data folder, first account, first finding |
+| [Getting Started](Getting-Started) | Install, set up a data folder, first account, first finding |
 | [Workflow](Workflow) | Statuses, roles, sign-off and approval, simple mode |
-| [Using the Web App](Using-the-Web-App) | Inbox, findings list, finding page, chat, team board |
+| [Using the Web App](Using-the-Web-App) | Inbox, findings list, finding page, chat, team board, templates |
 | [Working with Git](Working-with-Git) | Clone, edit, commit, push; push rules; the pre-commit hook |
 | [AI Agents (MCP)](AI-Agents-MCP) | Connect an agent, tokens, tools, what agents may do |
-| [Rules and Checks](Rules-and-Checks) | Pattern, built-in, script and AI rules; Check; Fix with AI |
+| [Rules and Checks](Rules-and-Checks) | Pattern, built-in, script and AI rules; Check; Fix with AI; AI off per engagement |
 | [Reporting and Exports](Reporting-and-Exports) | Report sections, downloads, destinations |
 | [Administration](Administration) | Accounts, roles, tokens, settings, notifications, webhooks |
-| [Deployment](Deployment) | Service, HTTPS, backup, restore, upgrade |
+| [Deployment](Deployment) | Service, Docker, HTTPS, backup, restore, upgrade, logs |
 | [Command Reference](Command-Reference) | Every `yars` command |
 | [FAQ](FAQ) | Short answers to first questions |
 

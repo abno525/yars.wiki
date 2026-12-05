@@ -20,7 +20,7 @@ Git asks for a user name and a password. The user name is your YARS user name. T
 | Password | Notes |
 |---|---|
 | Your YARS password | Wrong ones count toward the lockout: 5 tries, then 15 minutes. |
-| A git token (`yars_…`) | **Settings › Tokens › New token**, Use for: Git. A failed token never locks the account. |
+| A git token (`yars_…`) | **Settings › Tokens › New token**, Use for: Git. The form asks for your password. A failed token never locks the account. |
 
 A git token works only with its own account's user name. Its limits apply to git too:
 
@@ -30,10 +30,11 @@ A git token works only with its own account's user name. Its limits apply to git
 | Create findings | Pushes new finding folders. |
 | Edit findings | Pushes every other change. |
 | Selected engagements | Reaches those engagement repositories only, not the main one. |
+| Run checks | Lets `yars lint --staged --all` run script and AI rules. |
 
-An admin can make one on the server: `yars token add --data /srv/yars --kind git alice`.
+An admin can make one on the server: `yars token add --data /srv/yars --kind git alice`. It expires after 90 days unless `--days` or `--expires` says otherwise.
 
-An account added on **Admin › Users**, or given a new password there, first sets its own password on the website. Until then git answers `set a new password first (log in on the website)`.
+An account with a temporary password first sets its own on the website. That is an account added on **Admin › Users**, one given a new password there, and one whose password was piped to `yars useradd` or `yars passwd`. Until then git answers `set a new password first (log in on the website)`, and its tokens are refused.
 
 Let git keep the login. The pre-commit hook needs it too:
 
@@ -45,24 +46,32 @@ git config --global credential.helper store   # or cache, or your keyring helper
 
 The main repository lists every engagement as a submodule. You can fetch only those whose team you are on.
 
-Directors and admins can fetch every engagement. They clone everything at once:
+The **Clone** panel on the Engagements page gives you a command made for your account. `c` copies it.
+
+Directors and admins (in simple mode, everyone) clone every engagement at once:
 
 ```sh
-git clone --recurse-submodules https://carol@yars.example.com/git/yars findings
-git -C findings submodule foreach git switch -q main
+git clone --recurse-submodules https://carol@yars.example.com/git/yars findings && cd findings &&
+git submodule foreach -q git switch -q main
 ```
 
-Anyone else: with `--recurse-submodules`, one engagement you are not on stops the clone. Clone the main repository alone, then add your engagements:
+Anyone else names their own engagements. The others stay empty folders:
 
 ```sh
-git clone https://alice@yars.example.com/git/yars findings
-git -C findings submodule update --init engagements/2026-11-acme-webapp
-git -C findings/engagements/2026-11-acme-webapp switch -q main
+git clone https://alice@yars.example.com/git/yars findings && cd findings &&
+git submodule update --init engagements/2026-11-acme-webapp &&
+git submodule foreach -q git switch -q main
 ```
 
-Git checks submodules out on a detached HEAD. The `switch` line puts an engagement on `main`. Without it, your commits land on no branch.
+Each line but the last ends with `&&`. A failed paste stops there, instead of running the rest in the current folder.
 
-To update, pull inside each engagement: `git -C findings/engagements/2026-11-acme-webapp pull`. It stays on `main`.
+Git checks submodules out on a detached HEAD. The last line puts each engagement on `main`. Without it, your commits land on no branch.
+
+| Task | Command |
+|---|---|
+| Pull | `git pull` at the top, then `git submodule foreach -q git pull -q` |
+| Add a new engagement | `git submodule update --init engagements/<id>`, then the `switch` line. Directors and admins may leave out the path. |
+| Taken off an engagement you have | `git submodule deinit engagements/<id>`, then delete `.git/modules/engagements/<id>`. Commits you did not push there go too. |
 
 `git pull --recurse-submodules` and `git submodule update` detach the engagements again. Run the `switch` line after them.
 
@@ -71,6 +80,8 @@ Or clone one engagement directly, with no main repository:
 ```sh
 git clone https://alice@yars.example.com/git/e/2026-11-acme-webapp
 ```
+
+A git token limited to some engagements cannot clone the main repository. Clone each engagement directly.
 
 With either kind of clone, git may print `warning: redirecting to …`. Nothing is redirected; the clone is whole.
 
@@ -118,6 +129,8 @@ Use the next free ID. The `author` of a new finding must be you.
 
 Status, reviewers and sign-offs are not keys of the file. A push that adds them is refused.
 
+Write the front matter one `key: value` per line, from the first column. Indent the lines of a longer value. Put no text between the front matter and the first `##` heading: no page shows it, so a push with it is refused.
+
 The section names come from **Admin › Structure**. The defaults are Description, Impact, Steps to Reproduce, Remediation and References.
 
 Attachments are images or text files. Names use letters, digits, `.`, `_` and `-`. No file may exceed 10 MB.
@@ -147,7 +160,8 @@ The server moves the engagement pointers in the main repository itself. Run `git
 | Workflow | In verification: only its reviewers and directors. Complete, reported or withdrawn: only a director. |
 | Deletes | Only a director deletes a finding. |
 | Archived | An archived engagement is read only. |
-| Settings | `.yars/` needs a director; `config.yaml` and `.yars/rules/` need a director with the admin flag. |
+| Settings | `.yars/`, `README.md` and `.gitignore` need a director. `config.yaml`, everything under `.yars/rules/` and `.gitattributes` also need the admin flag. Names are checked in any case: `.yars/Rules` is refused. |
+| Engagement | `engagement.yaml` as the Settings tab takes it. Its `ai` key is `on` or `off`. |
 | Check rules | Pattern, built-in and script rules run on each changed finding. |
 
 Only the parts a commit changes are checked. You can still edit a finding that already broke a rule.
@@ -192,6 +206,8 @@ AI rules do not run on a push. Press **Check** on the finding page for them.
 | `not allowed here; a finding's files go in findings/<finding>/attachments/` | `git mv` the file into `attachments/` |
 | `severity … does not match the CVSS vector` | Write the severity the message names |
 | `workflow state is managed in YARS, not in the file` | Delete the workflow keys |
+| `text before the first section heading is not shown or exported` | Move the text under a `##` heading, or close a code fence left open |
+| `the front matter must be written one key per line` | One `key: value` per line; indent the lines of a longer value |
 | `F-005 is in verification; only its reviewers (bob) and directors can change it` | bob returns it, or bob pushes the change |
 | `F-005 is complete; only a director can change it` | Ask a director |
 | `files over 10 MB are not accepted` | Rebase the file out of the commit |
@@ -214,7 +230,7 @@ yars hook install --data findings
 
 This puts a pre-commit hook in every engagement repository of the clone. Run it once per clone. Run it again when a new engagement arrives.
 
-Each commit then sends its staged `finding.md` files to the server. The server checks them as the Check button does, AI rules included.
+Each commit then sends its staged `finding.md` files to the server. The server checks them with the pattern and built-in rules, so the commit does not wait. Nothing of it is kept on the server.
 
 ```text
 findings/F-006-sql-injection-in-search/finding.md error title-no-trailing-dot: The title must not end with a dot (".") [title]
@@ -225,7 +241,7 @@ The hook never blocks a commit. When the server cannot be reached, it says `noth
 
 The hook uses the login git saved for the clone and never asks for one. Set a credential helper, then run `git fetch` once.
 
-The hook runs the `yars` binary that installed it. Keep that binary where it is.
+The hook runs the `yars` binary that installed it. Keep that binary where it is. A release binary works; you need no Go.
 
 A pre-commit hook of your own is kept. The install prints the line to add to it.
 
@@ -233,12 +249,13 @@ A pre-commit hook of your own is kept. The install prints the line to add to it.
 
 | Command | Checks |
 |---|---|
-| `yars lint --staged` | What is staged, on the server, as the hook does. Exits 1 on errors. |
+| `yars lint --staged` | What is staged, on the server, as the hook does. Exits 1 on errors, 3 when the server could not be asked. |
 | `yars lint --staged --warn-only` | The same, always exit 0. This is the hook's line. |
+| `yars lint --staged --all` | The same, plus script and AI rules, as Check runs them. A git token needs Run checks for them. |
 | `yars lint --data findings` | Every finding of the clone, pattern and built-in rules, on your machine. |
 | `yars lint --data findings --all 2026-11-acme-webapp/F-006` | One finding, script and AI rules too. |
 
-`--all` runs the rule scripts of the clone and sends text to the AI provider.
+`--all` on a clone runs the rule scripts of the clone and sends text to the AI provider.
 
 AI rules use the provider in `config.yaml` (`ai.*`), with its key from your environment. A provider set on **Admin › AI** stays on the server; the AI rules are then skipped with a warning.
 
@@ -250,8 +267,10 @@ Directors can change `.yars/` from a main clone. Some paths also need the admin 
 |---|---|
 | `.yars/config.yaml` | Directors with the admin flag |
 | `.yars/rules/` | Directors with the admin flag |
-| `.yars/exporters/` | Directors; a service's address and key variables also need the admin flag |
-| `.yars/templates/` | Directors |
+| `.yars/exporters/` | Directors; a service's address, target and key variables also need the admin flag |
+| `.yars/templates/` | Directors. On the website, every account changes templates |
+| `README.md`, `.gitignore` | Directors |
+| `.gitattributes` | Directors with the admin flag |
 
 In the simple workflow every account is a director, so the admin flag alone decides.
 
