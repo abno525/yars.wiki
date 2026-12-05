@@ -40,7 +40,7 @@ yars version
 
 `yars version` prints the release, the database schema and the Go release, for example `yars v1.0.0 (schema 38, go1.27.2)`.
 
-The macOS and Windows binaries are for a pentester's machine: `yars lint`, the pre-commit hook and `yars mcp`.
+The macOS and Windows binaries are for a pentester's machine: `yars lint`, the pre-commit hook and `yars mcp`. On macOS the check is `shasum -a 256 -c SHA256SUMS --ignore-missing`. The macOS binaries are not notarised: `xattr -d com.apple.quarantine yars-v1.0.0-darwin-arm64` lets a downloaded one run.
 
 ## Service account and data folder
 

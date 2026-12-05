@@ -16,7 +16,7 @@ The **admin** flag opens the Admin pages. It also lets a director push `config.y
 
 Any role can carry the admin flag. A director needs no admin flag to direct.
 
-An admin can add rule scripts, and they run on the server. Give the flag only to people who may run commands there.
+An admin can add rule scripts, and a director can push exporter scripts. Both run on the server, as its service account. Give the admin flag and the director role only to people who may run commands there.
 
 Directors and admins see every engagement. Others see the engagements whose team they are on.
 

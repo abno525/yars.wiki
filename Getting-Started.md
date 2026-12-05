@@ -91,10 +91,11 @@ The repository has a `Dockerfile`. The image holds `yars` and git, and keeps the
 ```sh
 docker build -t yars .
 docker run --rm -v yars-data:/data yars init /data
-docker run -d --name yars -p 8080:8080 -v yars-data:/data yars
+docker run -d --name yars --stop-timeout 75 -p 8080:8080 -v yars-data:/data yars
+docker logs yars   # the setup code for the first visit
 ```
 
-The first start logs a setup code: `docker logs yars`. The image has no pandoc and no xelatex. See [Deployment](Deployment#docker).
+`--stop-timeout 75`: at a stop, YARS lets requests, checks and mail end. Docker's own wait is 10 seconds. The image has no pandoc and no xelatex. See [Deployment](Deployment#docker).
 
 ## Demo data
 
